@@ -1,0 +1,13 @@
+{% extends 'todo/parent.html' %}
+{% block title %}Delete Task{% endblock %}
+{% block content %}
+<div class="alert alert-danger shadow-sm">
+    <h5>Are you sure you want to delete {{ task.title }} </h5>
+    <p>This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'all_tasks' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
