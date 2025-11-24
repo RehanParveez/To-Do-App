@@ -6,7 +6,11 @@
     <h3>Login</h3>
     <form method="post">
       {% csrf_token %}
-      {{ form.as_p }}
+      {% comment %} {{ form.as_p }} {% endcomment %}
+      <label for=>name</label>
+      <input type="text" name="username">
+      <label for=>password</label>
+      <input type="text" name="password">
       <button type="submit" class="btn btn-primary">Login</button>
     </form>
   </div>

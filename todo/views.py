@@ -67,42 +67,37 @@
 # Through Class Based Views 
 
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
-from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth import  login, logout
-# from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib import messages
 from django.urls import reverse_lazy
 from django.shortcuts import render, redirect
-from .models import Kaam
-from .forms import KaamForm
+from todo.models import Kaam
+from todo.forms import KaamForm
 
 # Authenticate
 
-class OwnLoginView(LoginView):
+class OwnLoginView(View):
     template_name = 'todo/login.html'
-    success_url = '/todo/login/'
 
-    # def get(self, request):
-    #     return render(request, self.template_name)
+    def get(self, request):
+        return render(request, self.template_name)
 
-    # def post(self, request):
-    #     username = request.POST.get('username')
-    #     password = request.POST.get('password')
-    #     user = authenticate(request, username=username, password=password)
-    #     if user is not None:
-    #         login(request, user)
-    #         return redirect('all_tasks')
-    #     else:
-    #         messages.error(request, 'Invalid username or password')
-    #         return render(request, self.template_name)
+    def post(self, request):
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect('all_tasks')
+        else:
+            messages.error(request, 'Invalid username or password')
+            return render(request, self.template_name)
 
-class OwnLogoutView(LogoutView):
-    next_page = reverse_lazy('login')
-    
-    # success_url = '/todo/login/'
-    # def get(self, request):
-    #     logout(request)
-    #     return redirect('own_login')
+class OwnLogoutView(View):
+    def get(self, request):
+        logout(request)
+        return redirect('own_login')
 
 
 # CBV Views
@@ -111,10 +106,10 @@ class AllKaamView(LoginRequiredMixin, ListView):
     model = Kaam
     template_name = 'todo/task_list.html'
     context_object_name = 'kaams'
-    ordering = ['-created']
+    ordering = ['-created_at']
 
     def get_queryset(self):
-        return Kaam.objects.filter(user=self.request.user).order_by('-created')
+        return Kaam.objects.filter(user=self.request.user).order_by('-created_at')
 
 
 class AddKaamView(LoginRequiredMixin, CreateView):
