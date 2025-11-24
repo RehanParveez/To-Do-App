@@ -67,9 +67,10 @@
 # Through Class Based Views 
 
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
+from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth import authenticate, login, logout
-from django.contrib import messages
+from django.contrib.auth import  login, logout
+# from django.contrib import messages
 from django.urls import reverse_lazy
 from django.shortcuts import render, redirect
 from .models import Kaam
@@ -77,27 +78,31 @@ from .forms import KaamForm
 
 # Authenticate
 
-class OwnLoginView(View):
+class OwnLoginView(LoginView):
     template_name = 'todo/login.html'
+    success_url = '/todo/login/'
 
-    def get(self, request):
-        return render(request, self.template_name)
+    # def get(self, request):
+    #     return render(request, self.template_name)
 
-    def post(self, request):
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            return redirect('all_tasks')
-        else:
-            messages.error(request, 'Invalid username or password')
-            return render(request, self.template_name)
+    # def post(self, request):
+    #     username = request.POST.get('username')
+    #     password = request.POST.get('password')
+    #     user = authenticate(request, username=username, password=password)
+    #     if user is not None:
+    #         login(request, user)
+    #         return redirect('all_tasks')
+    #     else:
+    #         messages.error(request, 'Invalid username or password')
+    #         return render(request, self.template_name)
 
-class OwnLogoutView(View):
-    def get(self, request):
-        logout(request)
-        return redirect('own_login')
+class OwnLogoutView(LogoutView):
+    next_page = reverse_lazy('login')
+    
+    # success_url = '/todo/login/'
+    # def get(self, request):
+    #     logout(request)
+    #     return redirect('own_login')
 
 
 # CBV Views
